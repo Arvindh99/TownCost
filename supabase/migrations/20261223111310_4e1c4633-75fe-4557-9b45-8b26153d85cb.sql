@@ -1,0 +1,1 @@
+DELETE FROM public.price_answers WHERE check_id IN ('e39b98e8-1f65-45bc-a96b-cc3161255fe1'::uuid, '2d34a1a6-c38b-46af-a12c-403b619834e6'::uuid);
