@@ -58,6 +58,24 @@ export function buildPriceAnswerRows(
   });
 }
 
+function describeDatabaseError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object") {
+    const { message, code, hint } = error as {
+      message?: unknown;
+      code?: unknown;
+      hint?: unknown;
+    };
+    const parts = [
+      typeof message === "string" ? message : undefined,
+      typeof code === "string" ? `(code: ${code})` : undefined,
+      typeof hint === "string" ? `hint: ${hint}` : undefined,
+    ].filter(Boolean);
+    if (parts.length > 0) return parts.join(" ");
+  }
+  return "Unknown database error";
+}
+
 export async function fetchCityPriceLeaderboard(): Promise<LeaderboardResult> {
   try {
     const { supabaseAdmin } = await import("../integrations/supabase/client.server");
@@ -81,10 +99,7 @@ export async function fetchCityPriceLeaderboard(): Promise<LeaderboardResult> {
 
     return { rankings, error: null };
   } catch (error) {
-    console.error(
-      "[Town cost] Leaderboard read failed:",
-      error instanceof Error ? error.message : "Unknown database error",
-    );
+    console.error("[Town cost] Leaderboard read failed:", describeDatabaseError(error));
     return {
       rankings: [],
       error: "The shared leaderboard is taking a chai break. Please try again shortly.",
@@ -116,10 +131,7 @@ export async function savePriceCheck(input: PriceCheckInput, questionBank: Quest
     if (error) throw error;
     return { saved: rows.length > 0, answerCount: rows.length };
   } catch (error) {
-    console.error(
-      "[Town cost] Price check save failed:",
-      error instanceof Error ? error.message : "Unknown database error",
-    );
+    console.error("[Town cost] Price check save failed:", describeDatabaseError(error));
     if (error instanceof Error && error.message.startsWith("This browser")) throw error;
     throw new Error("We couldn’t save this price check. Please try again.");
   }

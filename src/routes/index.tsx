@@ -293,7 +293,15 @@ function Index() {
                   canStart={!!browserSurvey.data?.questions.length && !browserSurvey.isPending && !browserSurvey.isError}
                   questionCount={new Set(browserSurvey.data?.questions.map((q) => q.category)).size} />
                 <div className="mt-5 rounded-2xl border-2 border-foreground bg-leaf-soft p-4 text-sm font-bold" role="status">
-                  {browserSurvey.isPending || !browserSurvey.data && !browserSurvey.isError ? "Checking this browser’s available questions…" : browserSurvey.isError ? "We couldn’t check participation. Enable cookies and try again." : browserSurvey.data?.questions.length ? "One check per browser per period. Only categories you haven’t shared yet are available." : "You’re all caught up! This browser has already shared every available category."}
+                  {browserSurvey.isPending || !browserSurvey.data && !browserSurvey.isError
+                    ? "Checking this browser’s available questions…"
+                    : browserSurvey.isError
+                      ? browserSurvey.error instanceof Error && browserSurvey.error.message
+                        ? browserSurvey.error.message
+                        : "We couldn’t check participation right now. Please try again."
+                      : browserSurvey.data?.questions.length
+                        ? "One check per browser per period. Only categories you haven’t shared yet are available."
+                        : "You’re all caught up! This browser has already shared every available category."}
                   {browserSurvey.data ? <p className="mt-2 text-xs">Next weekly reset: {browserSurvey.data.weeklyReset}. Next monthly reset: {browserSurvey.data.monthlyReset}. Resets at midnight Indian time.</p> : null}
                   {browserSurvey.isError ? <button type="button" onClick={() => refreshBrowserSurvey({})} className="mt-3 underline">Check availability again</button> : null}
                   <p className="mt-2 text-xs">No sign-up. Your browser cookie remembers participation. Clearing cookies or changing browsers resets that identity.</p>

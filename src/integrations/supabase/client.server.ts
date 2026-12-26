@@ -30,8 +30,8 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 function createSupabaseAdminClient() {
   const env = typeof process !== "undefined" ? process.env : undefined;
   const SUPABASE_URL =
-    env?.["SUPABASE_URL"] || env?.["VITE_SUPABASE_URL"] || import.meta.env.VITE_SUPABASE_URL;
-  const SUPABASE_SERVICE_ROLE_KEY = env?.["SUPABASE_SERVICE_ROLE_KEY"];
+    (env?.["SUPABASE_URL"] || env?.["VITE_SUPABASE_URL"] || import.meta.env.VITE_SUPABASE_URL)?.trim();
+  const SUPABASE_SERVICE_ROLE_KEY = env?.["SUPABASE_SERVICE_ROLE_KEY"]?.trim();
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     const missing = [
