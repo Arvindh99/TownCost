@@ -28,15 +28,17 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function createSupabaseAdminClient() {
-  const SUPABASE_URL = process.env['SUPABASE_URL'];
-  const SUPABASE_SERVICE_ROLE_KEY = process.env['SUPABASE_SERVICE_ROLE_KEY'];
+  const env = typeof process !== "undefined" ? process.env : undefined;
+  const SUPABASE_URL =
+    env?.["SUPABASE_URL"] || env?.["VITE_SUPABASE_URL"] || import.meta.env.VITE_SUPABASE_URL;
+  const SUPABASE_SERVICE_ROLE_KEY = env?.["SUPABASE_SERVICE_ROLE_KEY"];
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_SERVICE_ROLE_KEY ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
+      ...(!SUPABASE_URL ? ["SUPABASE_URL"] : []),
+      ...(!SUPABASE_SERVICE_ROLE_KEY ? ["SUPABASE_SERVICE_ROLE_KEY"] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Set them in your environment or .env file.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Set them in your environment or .env file.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }

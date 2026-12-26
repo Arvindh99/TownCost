@@ -4,11 +4,22 @@ import type { Database } from "../integrations/supabase/types";
 import { isCategory, type Question } from "./questions";
 
 export async function fetchSurveyQuestions(): Promise<Question[]> {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const env = typeof process !== "undefined" ? process.env : undefined;
+  const url =
+    env?.["SUPABASE_URL"] || env?.["VITE_SUPABASE_URL"] || import.meta.env.VITE_SUPABASE_URL;
+  const key =
+    env?.["SUPABASE_PUBLISHABLE_KEY"] ||
+    env?.["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    console.error("[Town cost] Supabase public configuration is unavailable for survey questions.");
+    const missing = [
+      ...(!url ? ["SUPABASE_URL / VITE_SUPABASE_URL"] : []),
+      ...(!key ? ["SUPABASE_PUBLISHABLE_KEY / VITE_SUPABASE_PUBLISHABLE_KEY"] : []),
+    ];
+    console.error(
+      `[Town cost] Supabase public configuration is unavailable for survey questions. Missing: ${missing.join(", ")}`,
+    );
     throw new Error("The survey questions are unavailable right now. Please try again.");
   }
 
@@ -16,7 +27,12 @@ export async function fetchSurveyQuestions(): Promise<Question[]> {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
       fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
+        const headers = new Headers(
+          typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
+        );
+        if (init?.headers) {
+          new Headers(init.headers).forEach((value, headerKey) => headers.set(headerKey, value));
+        }
         if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
           headers.delete("Authorization");
         }

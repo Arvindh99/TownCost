@@ -42,7 +42,8 @@ const surveyQuestionsQuery = queryOptions({
   staleTime: 30_000,
 });
 
-function IndexError({ reset }: ErrorComponentProps) {
+function IndexError({ error, reset }: ErrorComponentProps) {
+  console.error("[Town cost] Index route error:", error);
   const router = useRouter();
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-5 text-center">
@@ -78,7 +79,12 @@ export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(sharedLeaderboardQuery),
-      context.queryClient.ensureQueryData(surveyQuestionsQuery),
+      context.queryClient.ensureQueryData(surveyQuestionsQuery).catch((error) => {
+        console.error(
+          "[Town cost] Survey questions preload failed:",
+          error instanceof Error ? error.message : "Unknown error",
+        );
+      }),
     ]);
   },
   head: () => ({
@@ -137,7 +143,6 @@ function Index() {
   const search = Route.useSearch();
   const activeCategory = isCategory(search.category) ? search.category : "Housing";
   const { data: leaderboardResult } = useSuspenseQuery(sharedLeaderboardQuery);
-  useSuspenseQuery(surveyQuestionsQuery);
   const queryClient = useQueryClient();
   const submitCheck = useServerFn(submitPriceCheck);
   const loadBrowserSurvey = useServerFn(getBrowserSurvey);
