@@ -26,9 +26,14 @@ import { getBrowserSurvey, getCityPriceLeaderboard, submitPriceCheck } from "../
 import { isCategory, type City, type Question } from "../lib/questions";
 import { buildQuiz } from "../lib/quiz";
 import { getSurveyQuestions } from "../lib/survey-questions.functions";
+import { getSiteOrigin } from "../lib/site.functions";
 
+const title = "Town cost — What does your city cost this week?";
 const description =
   "Share this week’s essential prices in your Indian city and see which cities visitors rank as cheaper or costlier.";
+const ogImagePath = "/og-preview.png";
+const ogImageAlt =
+  "Town cost — Your city has bills. Let's compare them! Pick your Indian city and share prices for 2BHK rent, 1 kg onions, and a 5 km auto ride.";
 
 const sharedLeaderboardQuery = queryOptions({
   queryKey: leaderboardQueryKey,
@@ -77,7 +82,7 @@ function IndexNotFound() {
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ category: z.string().default("Housing").catch("Housing") }),
   loader: async ({ context }) => {
-    await Promise.all([
+    const [, , origin] = await Promise.all([
       context.queryClient.ensureQueryData(sharedLeaderboardQuery),
       context.queryClient.ensureQueryData(surveyQuestionsQuery).catch((error) => {
         console.error(
@@ -85,18 +90,44 @@ export const Route = createFileRoute("/")({
           error instanceof Error ? error.message : "Unknown error",
         );
       }),
+      getSiteOrigin().catch(() => ""),
     ]);
+
+    return { origin };
   },
-  head: () => ({
-    meta: [
-      { title: "Town cost — What does your city cost this week?" },
-      { name: "description", content: description },
-      { property: "og:title", content: "Town cost — What does your city cost this week?" },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const rawOrigin =
+      loaderData?.origin ||
+      import.meta.env.VITE_SITE_URL?.replace(/\/+$/, "") ||
+      (typeof window !== "undefined" ? window.location.origin : "");
+    const origin = rawOrigin.replace(/\/+$/, "");
+    const ogImageUrl = origin ? `${origin}${ogImagePath}` : ogImagePath;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:site_name", content: "Town cost" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        ...(origin ? [{ property: "og:url", content: `${origin}/` }] : []),
+        { property: "og:image", content: ogImageUrl },
+        ...(ogImageUrl.startsWith("https://")
+          ? [{ property: "og:image:secure_url", content: ogImageUrl }]
+          : []),
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1345" },
+        { property: "og:image:height", content: "897" },
+        { property: "og:image:alt", content: ogImageAlt },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: ogImageUrl },
+        { name: "twitter:image:alt", content: ogImageAlt },
+      ],
+    };
+  },
   errorComponent: IndexError,
   notFoundComponent: IndexNotFound,
   component: Index,
