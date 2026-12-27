@@ -100,8 +100,8 @@ export const Route = createFileRoute("/")({
       loaderData?.origin ||
       import.meta.env.VITE_SITE_URL?.replace(/\/+$/, "") ||
       (typeof window !== "undefined" ? window.location.origin : "");
-    const origin = rawOrigin.replace(/\/+$/, "");
-    const ogImageUrl = origin ? `${origin}${ogImagePath}` : ogImagePath;
+    const origin = "https://towncost.in";
+    const ogImageUrl = `${origin}/og-preview.png`;
 
     return {
       meta: [
