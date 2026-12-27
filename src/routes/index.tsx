@@ -113,7 +113,7 @@ export const Route = createFileRoute("/")({
         { property: "og:type", content: "website" },
         ...(origin ? [{ property: "og:url", content: `${origin}/` }] : []),
         { property: "og:image", content: ogImageUrl },
-        ...(ogImageUrl.startsWith("https://")
+        ...(ogImageUrl.startsWith("https://towncost.in")
           ? [{ property: "og:image:secure_url", content: ogImageUrl }]
           : []),
         { property: "og:image:type", content: "image/png" },
